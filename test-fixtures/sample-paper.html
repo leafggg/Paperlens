@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @page { size: A4; margin: 0; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: #20242b;
+        background: white;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      .page {
+        width: 210mm;
+        height: 297mm;
+        padding: 22mm 20mm;
+        page-break-after: always;
+        position: relative;
+      }
+      .venue {
+        text-align: center;
+        font: 8pt Arial, sans-serif;
+        letter-spacing: 1.2px;
+        color: #6a727d;
+      }
+      h1 {
+        margin: 7mm 0 3mm;
+        text-align: center;
+        font-size: 25pt;
+        line-height: 1.15;
+      }
+      .authors {
+        text-align: center;
+        font-size: 10pt;
+        margin-bottom: 12mm;
+      }
+      h2 {
+        margin: 7mm 0 2mm;
+        font-size: 13pt;
+      }
+      p {
+        margin: 0 0 4mm;
+        font-size: 10pt;
+        line-height: 1.55;
+        text-align: justify;
+      }
+      .abstract {
+        margin: 0 12mm;
+        padding: 5mm;
+        background: #f5f6f7;
+      }
+      .formula {
+        margin: 7mm auto;
+        padding: 5mm;
+        text-align: center;
+        font-size: 15pt;
+        border-top: 1px solid #dfe2e7;
+        border-bottom: 1px solid #dfe2e7;
+      }
+      .columns {
+        column-count: 2;
+        column-gap: 9mm;
+      }
+      figure {
+        margin: 6mm 0;
+        break-inside: avoid;
+      }
+      .chart {
+        height: 52mm;
+        border: 1px solid #cfd4da;
+        background:
+          linear-gradient(160deg, transparent 48%, #8da1b8 49%, transparent 50%),
+          linear-gradient(25deg, transparent 46%, #d99478 47%, transparent 48%),
+          #fafbfc;
+      }
+      figcaption {
+        margin-top: 2mm;
+        font: 8pt Arial, sans-serif;
+        color: #626b76;
+        text-align: center;
+      }
+      .page-number {
+        position: absolute;
+        bottom: 10mm;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font: 8pt Arial, sans-serif;
+        color: #8a929c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="venue">PAPERLENS · READING SAMPLE</div>
+      <h1>Learning Compact Representations<br />with Adaptive Information Bottlenecks</h1>
+      <div class="authors">Alex Morgan · Lin Chen · Research Lab</div>
+      <div class="abstract">
+        <strong>Abstract.</strong> We study how learned representations can preserve
+        task-relevant information while discarding nuisance variation. We introduce
+        an adaptive information bottleneck that controls the trade-off between
+        compression and prediction at the level of individual samples.
+      </div>
+      <h2>1. Introduction</h2>
+      <p>
+        Deep representation learning often faces a tension between preserving
+        information needed for downstream prediction and removing information that
+        is irrelevant or unstable. An information bottleneck formalizes this
+        trade-off by minimizing mutual information between the input and its
+        representation while maximizing mutual information between the
+        representation and the target.
+      </p>
+      <p>
+        Fixed bottleneck strengths are poorly matched to heterogeneous samples.
+        Some examples contain predictable low-dimensional structure, while others
+        require retaining substantially more information. Our method therefore
+        predicts a per-sample compression coefficient and jointly optimizes it with
+        the encoder and classifier.
+      </p>
+      <h2>2. Method</h2>
+      <p>
+        Let <em>x</em> denote an input, <em>y</em> its label, and <em>z</em> the
+        stochastic representation produced by the encoder. The adaptive objective
+        is
+      </p>
+      <div class="formula">
+        L = E[−log q(y | z)] + β(x) I(x; z)
+      </div>
+      <p>
+        where β(x) is the predicted bottleneck strength. Unlike a global
+        coefficient, this term allows the model to trade off compression locally.
+        We parameterize log β(x) with a small auxiliary network and optimize it
+        using the reparameterized variational bound.
+      </p>
+      <div class="page-number">1</div>
+    </div>
+    <div class="page">
+      <div class="venue">PAPERLENS · READING SAMPLE</div>
+      <h2>3. Experiments</h2>
+      <div class="columns">
+        <p>
+          We evaluate the method on three representation-learning benchmarks.
+          Adaptive bottlenecks improve accuracy at matched compression rates,
+          especially when the data contain clusters with different intrinsic
+          dimensionality.
+        </p>
+        <p>
+          We compare against fixed β values ranging from 10⁻⁴ to 10. Each model uses
+          the same encoder architecture and receives the same training budget.
+          Results are averaged over five seeds.
+        </p>
+        <figure>
+          <div class="chart"></div>
+          <figcaption>
+            Figure 2. Accuracy-compression trade-off. Adaptive β follows the
+            upper envelope across heterogeneous clusters.
+          </figcaption>
+        </figure>
+        <p>
+          Ablations reveal that per-sample coefficients are more effective than
+          cluster-level coefficients, suggesting that the useful compression rate
+          varies even within a single semantic class.
+        </p>
+      </div>
+      <h2>4. Conclusion</h2>
+      <p>
+        Adaptive information bottlenecks provide a simple mechanism for
+        sample-specific compression. Future work will examine whether the learned
+        coefficients can be interpreted as measures of task difficulty or
+        epistemic uncertainty.
+      </p>
+      <div class="page-number">2</div>
+    </div>
+  </body>
+</html>
