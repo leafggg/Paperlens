@@ -1,0 +1,2 @@
+# Paperlens
+一个读论文工具软件，暂时只支持接入deepseek api，大家可以在本基础上修改接入不同ai或者开发linux和mac版本
