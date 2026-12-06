@@ -810,13 +810,13 @@ ${recentConversation || '暂无对话'}
     (selection: SelectionPayload) => {
       if (!settings?.hasApiKey) {
         setSettingsOpen(true)
-        showToast('配置 API Key 后，框选内容会自动交给 AI 解释')
+        showToast('配置 API Key 后，框选内容会自动交给 AI 翻译并解释')
         return
       }
       const message: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'user',
-        content: '请解释我框选的这部分论文内容，以及它在论文中的作用。',
+        content: '请翻译框出来的内容，并给出它在论文中的解释。',
         image: selection.imageDataUrl,
         pageNumber: selection.pageNumber,
         hiddenContext: selection.selectedText,

@@ -6,7 +6,7 @@ PaperLens 使用本地 PDF.js 渲染论文，通过 DeepSeek Harness Messages �
 
 ## 界面预览
 
-框选论文内容后，AI 会结合当前工作区解释内容，并保留上下文供继续追问：
+框选论文内容后，AI 会先翻译内容，再结合当前工作区解释，并保留上下文供继续追问：
 
 ![框选论文并提问](docs/images/paper-qa.png)
 

@@ -166,10 +166,10 @@ export function PdfReader({
           <button
             className={`tool-button selection-tool ${selectionEnabled ? 'active' : ''}`}
             onClick={() => setSelectionEnabled((enabled) => !enabled)}
-            title="框选论文内容，自动发送给 AI 解释"
+            title="框选论文内容，自动发送给 AI 翻译并解释"
           >
             <ScanSearch size={16} />
-            <span>框选解释</span>
+            <span>框选翻译</span>
           </button>
           <div className="toolbar-divider" />
           <button
@@ -200,7 +200,7 @@ export function PdfReader({
       {selectionEnabled && document ? (
         <div className="selection-hint">
           <Sparkles size={13} />
-          在论文上拖拽框选，松开后会自动解释
+          在论文上拖拽框选，松开后会自动翻译并解释
         </div>
       ) : null}
 

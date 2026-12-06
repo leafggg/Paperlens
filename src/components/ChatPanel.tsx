@@ -46,7 +46,7 @@ const STARTERS = [
   {
     icon: ScanSearch,
     title: '解释一个难点',
-    text: '在左侧拖拽框选你看不懂的段落、公式或图表，我会结合上下文解释。',
+    text: '在左侧拖拽框选你看不懂的段落、公式或图表，我会先翻译再结合上下文解释。',
   },
   {
     icon: Lightbulb,
@@ -226,7 +226,7 @@ export function ChatPanel({
             <p>
               {paperName ? (
                 <>
-                  框选论文中的任意内容，我会先解释它。
+                  框选论文中的任意内容，我会先翻译再解释它。
                   <br />
                   你可以随后继续追问，上下文会自动保留。
                 </>
