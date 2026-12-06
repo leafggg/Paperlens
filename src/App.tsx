@@ -228,16 +228,32 @@ export default function App() {
       window.paperLens.cancelChat(activeRequestRef.current)
       activeRequestRef.current = null
     }
-    messagesRef.current = loaded.workspace.messages || []
+    const restoredMessages = (loaded.workspace.messages || []).map((message) =>
+      message.status === 'streaming'
+        ? {
+            ...message,
+            status: 'error' as const,
+            error: '上一次 AI 请求已中断，请重新发送。',
+          }
+        : message,
+    )
+    messagesRef.current = restoredMessages
     pageTextsRef.current = {}
     setActiveWorkspaceId(loaded.workspace.id)
     setPaper(loaded.paper)
-    setMessages(loaded.workspace.messages || [])
+    setMessages(restoredMessages)
     setCurrentPage(loaded.workspace.currentPage || 1)
     setPageCount(0)
     setIsStreaming(false)
     setWorkspaceReady(true)
     localStorage.setItem('paperlens:active-workspace', loaded.workspace.id)
+    if (restoredMessages.some((message) => message.status === 'error')) {
+      void saveWorkspace({
+        ...loaded.workspace,
+        messages: restoredMessages,
+        updatedAt: Date.now(),
+      })
+    }
   }
 
   async function saveCurrentWorkspaceSnapshot() {

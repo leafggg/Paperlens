@@ -58,6 +58,27 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
+_system_getaddrinfo = socket.getaddrinfo
+
+
+def _prefer_ipv4(host, port, family=0, type=0, proto=0, flags=0):
+    if family == socket.AF_UNSPEC:
+        try:
+            addresses = _system_getaddrinfo(
+                host, port, socket.AF_INET, type, proto, flags
+            )
+            if addresses:
+                return addresses
+        except socket.gaierror:
+            pass
+    return _system_getaddrinfo(host, port, family, type, proto, flags)
+
+
+# Some Windows network stacks wait for every unreachable IPv6 route before
+# falling back to IPv4. DeepSeek is reachable over IPv4, so prefer it.
+socket.getaddrinfo = _prefer_ipv4
+
+
 def resource_root() -> Path:
     if getattr(sys, "frozen", False):
         return Path(getattr(sys, "_MEIPASS"))
@@ -427,7 +448,7 @@ def open_upstream(
         headers=headers,
         method="POST",
     )
-    return urllib.request.urlopen(request, timeout=300)
+    return urllib.request.urlopen(request, timeout=90)
 
 
 def sse_events(response: Any):
@@ -709,6 +730,34 @@ def local_http_server(port: int = 0) -> ThreadingHTTPServer:
                 raw = error.read().decode("utf-8", errors="replace")
                 code, message = provider_error(raw, error.code)
                 emit({"type": "error", "code": code, "message": message})
+            except (TimeoutError, socket.timeout):
+                emit(
+                    {
+                        "type": "error",
+                        "code": "TIMEOUT",
+                        "message": "DeepSeek 响应超时，请检查网络后重试。",
+                    }
+                )
+            except urllib.error.URLError as error:
+                if isinstance(error.reason, (TimeoutError, socket.timeout)):
+                    emit(
+                        {
+                            "type": "error",
+                            "code": "TIMEOUT",
+                            "message": "DeepSeek 响应超时，请检查网络后重试。",
+                        }
+                    )
+                else:
+                    emit(
+                        {
+                            "type": "error",
+                            "code": "TRANSPORT",
+                            "message": (
+                                "无法连接到 DeepSeek API，"
+                                "请检查网络和 API 地址。"
+                            ),
+                        }
+                    )
             except (
                 BrokenPipeError,
                 ConnectionResetError,
