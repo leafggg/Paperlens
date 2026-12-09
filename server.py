@@ -427,6 +427,12 @@ def provider_error(raw: str, status: int) -> tuple[str, str]:
     return code, message
 
 
+class PaperLensHTTPServer(ThreadingHTTPServer):
+    """Reject a second server instance on the same Windows port."""
+
+    allow_reuse_address = False
+
+
 def open_upstream(
     url: str,
     api_key: str,
@@ -816,7 +822,7 @@ def local_http_server(port: int = 0) -> ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(data)
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = PaperLensHTTPServer(("127.0.0.1", port), Handler)
     server.heartbeat_state = heartbeat_state  # type: ignore[attr-defined]
     return server
 
